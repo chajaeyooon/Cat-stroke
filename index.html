@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>냥이 쓰담쓰담 - 힐링 고양이 키우기</title>
+    <meta name="description" content="귀여운 고양이를 쓰다듬고 먹이를 주며 함께 놀아주는 힐링 웹사이트">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <!-- 오디오 시작 및 환영 레이어 -->
+    <div id="welcome-overlay" class="welcome-overlay">
+        <div class="welcome-content">
+            <div class="welcome-icon">🐾</div>
+            <h1>냥이 쓰담쓰담</h1>
+            <p>귀여운 치즈냥이가 당신을 기다리고 있어요!<br>소리를 켜고 플레이하시면 골골송과 야옹 소리를 들으실 수 있습니다.</p>
+            <button id="start-btn" class="primary-btn">고양이 만나러 가기</button>
+        </div>
+    </div>
+
+    <!-- 메인 앱 컨테이너 -->
+    <main class="app-container">
+        <!-- 배경 장식용 흐릿한 원들 (그라디언트 느낌 극대화) -->
+        <div class="bg-glow circle-1"></div>
+        <div class="bg-glow circle-2"></div>
+
+        <!-- 상단 헤더 및 상태창 -->
+        <header class="top-header">
+            <div class="logo">
+                <span class="logo-emoji">🐱</span>
+                <span class="logo-text">냥이 쓰담쓰담</span>
+            </div>
+            <div class="header-actions">
+                <button id="shop-toggle-btn" class="glass-btn" title="아이템 상점 열기">
+                    <span class="btn-icon">🛍️</span>
+                    <span class="btn-label">상점</span>
+                </button>
+                <button id="reset-btn" class="glass-btn danger-hover" title="상태 초기화">
+                    <span class="btn-icon">🔄</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="main-layout">
+            <!-- 왼쪽: 스탯 패널 -->
+            <aside class="stats-panel glass-card">
+                <h2>고양이 상태</h2>
+                <div class="level-box">
+                    <div class="level-badge" id="level-badge">Lv.1</div>
+                    <div class="level-info">
+                        <div class="level-title" id="level-title">초보 집사</div>
+                        <div class="xp-wrapper">
+                            <span class="xp-text" id="xp-text">0 / 100</span>
+                            <div class="xp-bar-container">
+                                <div class="xp-bar" id="xp-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-group">
+                    <div class="stat-label">
+                        <span>❤️ 친밀도 (Affection)</span>
+                        <span id="stat-affection">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-group">
+                    <div class="stat-label">
+                        <span>🐟 포만감 (Fullness)</span>
+                        <span id="stat-hunger-pct">100%</span>
+                    </div>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar hunger" id="hunger-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="stat-group">
+                    <div class="stat-label">
+                        <span>⚡ 에너지 (Energy)</span>
+                        <span id="stat-energy-pct">100%</span>
+                    </div>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar energy" id="energy-bar" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="stats-footer">
+                    <p>쓰다듬은 횟수: <strong id="total-pets">0</strong>번</p>
+                    <p>현재 기분: <strong id="cat-mood-text">행복함</strong></p>
+                </div>
+            </aside>
+
+            <!-- 중앙: 고양이 인터랙션 영역 -->
+            <section class="cat-interaction-area">
+                <div class="cat-container" id="cat-container">
+                    <!-- 레이저 포인터 빔 -->
+                    <div id="laser-pointer" class="laser-pointer"></div>
+
+                    <!-- 고양이 이름 태그 -->
+                    <div class="cat-name-badge glass-card" id="cat-name-badge">
+                        <span id="cat-name-display">치즈냥</span>
+                        <input type="text" id="cat-name-input" class="hidden" maxlength="8">
+                        <button id="edit-name-btn" class="edit-name-btn" title="이름 수정">✏️</button>
+                    </div>
+
+                    <!-- 고양이 본체 -->
+                    <div class="cat-image-wrapper" id="cat-image-wrapper">
+                        <img id="cat-img" src="/assets/cat_idle.png" alt="귀여운 고양이" class="cat-img breathing">
+                    </div>
+
+                    <!-- 파티클 이펙트 컨테이너 -->
+                    <div class="particle-container" id="particle-container"></div>
+                    
+                    <!-- 말풍선 -->
+                    <div class="speech-bubble hidden" id="speech-bubble">야옹~</div>
+                </div>
+            </section>
+        </section>
+
+        <!-- 하단: 도구 툴바 -->
+        <footer class="toolbar-panel glass-card">
+            <div class="toolbar-title">상호작용 도구 선택</div>
+            <div class="tools-container">
+                <button class="tool-btn active" id="tool-pet" data-tool="pet">
+                    <div class="tool-icon">✋</div>
+                    <div class="tool-name">쓰다듬기</div>
+                    <div class="tool-desc">드래그로 골골송 유도</div>
+                </button>
+                <button class="tool-btn" id="tool-brush" data-tool="brush">
+                    <div class="tool-icon">🪮</div>
+                    <div class="tool-name">털 빗기</div>
+                    <div class="tool-desc">윤기 있는 털 관리</div>
+                </button>
+                <button class="tool-btn" id="tool-laser" data-tool="laser">
+                    <div class="tool-icon">🔦</div>
+                    <div class="tool-name">레이저 놀이</div>
+                    <div class="tool-desc">에너지 소모, 친밀도 급증</div>
+                </button>
+                <button class="tool-btn" id="tool-feed" data-tool="feed">
+                    <div class="tool-icon">🐟</div>
+                    <div class="tool-name">간식 주기</div>
+                    <div class="tool-desc">포만감 충전</div>
+                </button>
+            </div>
+            <div class="sleep-control">
+                <button id="sleep-btn" class="glass-btn pulse-btn">
+                    <span class="btn-icon">💤</span>
+                    <span id="sleep-btn-text">낮잠 재우기</span>
+                </button>
+            </div>
+        </footer>
+
+        <!-- 모달: 꾸미기 상점 -->
+        <div id="shop-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-card">
+                <header class="modal-header">
+                    <h2>냥이 상점 🛍️</h2>
+                    <button id="shop-close-btn" class="close-btn">&times;</button>
+                </header>
+                <div class="shop-points-banner">
+                    현재 친밀도 포인트: <span id="shop-points">0</span> ❤️
+                </div>
+                <div class="shop-grid single-item">
+                    <!-- 아이템 1: 캣닢 -->
+                    <div class="shop-item" data-item="catnip" data-price="10">
+                        <div class="shop-item-icon">🌿</div>
+                        <div class="shop-item-name">고급 캣닢</div>
+                        <div class="shop-item-price">10 ❤️</div>
+                        <button class="shop-item-btn purchase-btn" id="btn-buy-catnip">구매하기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>
