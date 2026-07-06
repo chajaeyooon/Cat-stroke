@@ -440,6 +440,10 @@ body.tool-feed .cat-container {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🐟%3C/text%3E%3C/svg%3E") 8 8, auto;
 }
 
+body.tool-tower .cat-container {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🏰%3C/text%3E%3C/svg%3E") 8 8, auto;
+}
+
 /* 고양이 본체 및 애니메이션 */
 .cat-image-wrapper {
     position: relative;
@@ -495,6 +499,10 @@ body.tool-feed .cat-container {
 
 .cat-img.sleeping {
     animation: sleepingCat 5s ease-in-out infinite;
+}
+
+.cat-img.climbing {
+    animation: climbingCat 1.5s ease-in-out infinite;
 }
 
 /* 고양이 이름 태그 */
@@ -890,6 +898,21 @@ body.tool-feed .cat-container {
 
     100% {
         transform: scale(1) translateY(0) rotate(0deg);
+    }
+}
+
+@keyframes climbingCat {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    25% {
+        transform: translate(-15px, -40px) rotate(-5deg) scale(0.98);
+    }
+    50% {
+        transform: translate(0, -80px) rotate(0deg) scale(0.95);
+    }
+    75% {
+        transform: translate(15px, -40px) rotate(5deg) scale(0.98);
     }
 }
 

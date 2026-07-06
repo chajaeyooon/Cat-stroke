@@ -13,7 +13,7 @@ let state = {
     energy: 100, // 0~100 (100: 활발함, 0: 졸림)
     totalPets: 0,
     isSleeping: false,
-    selectedTool: 'pet' // pet, brush, laser, feed
+    selectedTool: 'pet' // pet, brush, laser, feed, tower
 };
 
 // --- DOM 엘리먼트 참조 ---
@@ -254,6 +254,29 @@ function playEatSound() {
             osc.start(time);
             osc.stop(time + 0.1);
         }
+    } catch (e) {}
+}
+
+// 5. 캣타워 점프/등반음 (Climb) - 피치가 급격히 상승하는 짧은 사인파
+function playClimbSound() {
+    if (!audioCtx) return;
+    try {
+        let now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gainNode = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.15); // 위로 뛰는 느낌의 주파수 변화
+
+        gainNode.gain.setValueAtTime(0.08, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.16);
     } catch (e) {}
 }
 
@@ -572,6 +595,9 @@ function handleInteractionStart(x, y) {
         triggerLaserAction(x, y);
     } else if (state.selectedTool === 'feed') {
         triggerFeedAction(x, y);
+    } else if (state.selectedTool === 'tower') {
+        catImg.className = 'cat-img climbing';
+        triggerTowerAction(x, y);
     }
 }
 
@@ -582,6 +608,8 @@ function handleInteractionMove(x, y) {
         triggerBrushAction(x, y);
     } else if (state.selectedTool === 'laser') {
         triggerLaserAction(x, y);
+    } else if (state.selectedTool === 'tower') {
+        triggerTowerAction(x, y);
     }
 }
 
@@ -593,6 +621,9 @@ function handleInteractionEnd() {
         setTimeout(() => {
             updateUi();
         }, 1500);
+    } else if (state.selectedTool === 'tower') {
+        catImg.className = 'cat-img breathing';
+        updateUi();
     }
 }
 
@@ -730,6 +761,23 @@ function triggerFeedAction(x, y) {
         }, 1500);
         
     }, 600);
+}
+
+// 5. 캣타워 타기(Tower) 처리
+function triggerTowerAction(x, y) {
+    state.affection += 1.5;
+    state.energy = Math.max(0, state.energy - 0.12); // 중간 정도의 기력 소모
+    addXp(3);
+
+    createCustomParticle(x, y, Math.random() < 0.5 ? '🏰' : '🐾');
+    playClimbSound();
+
+    if (Math.random() < 0.08) {
+        catImg.src = '/assets/cat_happy.png';
+        showSpeechBubble(Math.random() < 0.5 ? "영차영차! 높은 곳이 좋다냥" : "캣타워 정복완료! 🐾");
+    }
+
+    updateUi();
 }
 
 // 레이저 포인터 화면 해제
